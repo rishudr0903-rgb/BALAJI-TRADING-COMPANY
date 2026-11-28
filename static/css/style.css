@@ -26,6 +26,7 @@ body {
     color: var(--text);
     background: var(--bg);
     line-height: 1.55;
+    overflow-wrap: anywhere;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -90,8 +91,8 @@ a {
     border: 1px solid rgba(255, 255, 255, 0.28);
     color: #ffffff;
     border-radius: 8px;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     font-size: 1.3rem;
     cursor: pointer;
     display: grid;
@@ -102,6 +103,7 @@ a {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    min-width: 0;
 }
 
 .brand-mark {
@@ -174,6 +176,11 @@ a {
     border: 1px solid transparent;
     transition: background 0.15s, border-color 0.15s, transform 0.1s;
     text-align: center;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
 }
 
 .btn:active {
@@ -375,6 +382,7 @@ a {
 /* Catalog Toolbar & Grid */
 .catalog-section {
     padding: 2rem 0 3.5rem;
+    scroll-margin-top: 7rem;
 }
 
 .catalog-toolbar {
@@ -391,7 +399,7 @@ a {
 
 .search-input {
     flex: 1;
-    min-width: 220px;
+    min-width: 0;
     padding: 0.65rem 0.95rem;
     border: 1px solid var(--border);
     border-radius: 9px;
@@ -434,7 +442,7 @@ a {
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
     gap: 1.35rem;
 }
 
@@ -613,7 +621,7 @@ a {
 
 .product-secondary-actions {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.45rem;
 }
 
@@ -671,7 +679,7 @@ a {
 
 .detail-specs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
     gap: 0.75rem;
     padding: 0.9rem;
     background: #f8fafc;
@@ -965,9 +973,11 @@ a {
 .form-group input[type="number"],
 .form-group input[type="password"],
 .form-group input[type="email"],
+.form-group input[type="file"],
 .form-group select,
 .form-group textarea {
     width: 100%;
+    min-width: 0;
     padding: 0.62rem 0.85rem;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -1094,36 +1104,42 @@ a {
 }
 
 /* Inquiry Drawer */
-.drawer-backdrop {
-    position: fixed;
-    inset: 0;
+.inquiry-drawer::backdrop {
     background: rgba(15, 23, 42, 0.45);
-    z-index: 60;
+}
+
+html:has(.inquiry-drawer[open]) {
+    overflow: hidden;
 }
 
 .inquiry-drawer {
     position: fixed;
-    top: 0;
-    right: -400px;
-    width: min(380px, 92vw);
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(380px, 100%);
     height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    color: var(--text);
     background: #ffffff;
-    z-index: 70;
     box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
-    display: flex;
-    flex-direction: column;
     padding: 1.25rem;
-    transition: right 0.22s ease;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
-.inquiry-drawer.open {
-    right: 0;
+.inquiry-drawer[open] {
+    display: flex;
+    flex-direction: column;
 }
 
 .drawer-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     border-bottom: 1px solid var(--border);
     padding-bottom: 0.75rem;
 }
@@ -1134,6 +1150,8 @@ a {
 }
 
 .drawer-close {
+    flex: 0 0 44px;
+    min-height: 44px;
     background: none;
     border: none;
     font-size: 1.5rem;
@@ -1149,6 +1167,7 @@ a {
 
 .drawer-items {
     flex: 1;
+    min-height: 4.5rem;
     overflow-y: auto;
     display: grid;
     gap: 0.65rem;
@@ -1169,6 +1188,13 @@ a {
 .drawer-item strong {
     display: block;
     font-size: 0.9rem;
+}
+
+.drawer-item .btn,
+.drawer-header,
+.drawer-hint,
+.drawer-footer {
+    flex-shrink: 0;
 }
 
 .drawer-item small {
@@ -1292,18 +1318,18 @@ a {
     .form-grid,
     .settings-grid,
     .footer-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .form-row-2,
     .form-row-3 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 768px) {
     .container {
-        width: 94%;
+        width: calc(100% - 2rem);
     }
 
     .header-inner {
@@ -1314,31 +1340,40 @@ a {
 
     .header-top-row {
         width: 100%;
+        gap: 0.5rem;
+    }
+
+    .brand {
+        gap: 0.5rem;
     }
 
     .brand-text strong {
-        font-size: 0.96rem;
+        font-size: clamp(0.78rem, 3.2vw, 0.96rem);
+        line-height: 1.25;
     }
 
-    .mobile-header-controls {
+    .has-mobile-menu .mobile-header-controls {
         display: flex;
+        flex-shrink: 0;
     }
 
-    .desktop-inquiry-btn {
+    .has-mobile-menu .desktop-inquiry-btn {
         display: none;
     }
 
     .header-actions {
-        display: none;
         flex-direction: column;
         align-items: stretch;
         width: 100%;
-        padding-top: 0.5rem;
+        max-height: 55vh;
+        max-height: 55dvh;
+        overflow-y: auto;
+        padding: 0.5rem 3px 3px;
         border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
 
-    .header-actions.nav-open {
-        display: flex;
+    .has-mobile-menu .header-actions:not(.nav-open) {
+        display: none;
     }
 
     .header-actions .btn,
@@ -1350,17 +1385,56 @@ a {
         min-height: 44px;
     }
 
+    .header-actions > * {
+        flex-shrink: 0;
+    }
+
+    .header-actions .nav-link {
+        display: grid;
+        place-items: center;
+    }
+
     .hero {
         padding: 1.75rem 0;
     }
 
-    .hero-actions .btn {
-        width: 100%;
-        min-height: 44px;
+    .hero-inner {
+        gap: 1.25rem;
     }
 
-    .search-form {
-        flex-direction: column;
+    .hero h1 {
+        line-height: 1.15;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .hero-actions .btn {
+        width: 100%;
+    }
+
+    .catalog-section,
+    .detail-page,
+    .admin-page,
+    .auth-container {
+        padding-block: 1.25rem 2.25rem;
+    }
+
+    .catalog-toolbar {
+        margin-bottom: 1.25rem;
+    }
+
+    .admin-search-form,
+    .admin-topbar-actions {
+        width: 100%;
+    }
+
+    .search-form .search-input,
+    .admin-search-form .search-input {
+        flex: 1 1 8rem;
+        padding-inline: 0.75rem;
     }
 
     .search-input,
@@ -1368,37 +1442,83 @@ a {
     .form-group input[type="number"],
     .form-group input[type="password"],
     .form-group input[type="email"],
+    .form-group input[type="file"],
     .form-group select,
     .form-group textarea {
         font-size: 16px;
         min-height: 44px;
     }
 
-    .category-pills {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 0.35rem;
-        -webkit-overflow-scrolling: touch;
-    }
-
     .pill {
-        white-space: nowrap;
-        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
     }
 
     .product-grid {
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
         gap: 1rem;
     }
 
-    .btn {
-        min-height: 42px;
+    .product-thumb {
+        aspect-ratio: 16 / 10;
+    }
+
+    .btn,
+    .pill,
+    .status-toggle,
+    .checkbox-label,
+    .alert-close {
+        min-height: 44px;
+    }
+
+    .detail-grid {
+        gap: 1rem;
+    }
+
+    .hero-note-card,
+    .detail-image-card,
+    .detail-info-card,
+    .auth-card,
+    .admin-panel,
+    .upload-card,
+    .product-body {
+        padding: 1rem;
+    }
+
+    .detail-image-card img,
+    .thumb-placeholder-lg {
+        max-height: min(60vw, 19rem);
+    }
+
+    .thumb-placeholder-lg {
+        min-height: 0;
+        aspect-ratio: 16 / 10;
+    }
+
+    .related-section {
+        margin-top: 1.75rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.625rem;
+    }
+
+    .stat-card {
+        padding: 0.75rem;
     }
 
     .detail-actions .btn,
     .admin-topbar-actions .btn,
-    .admin-quick-quote .btn {
+    .admin-quick-quote .btn,
+    .form-actions .btn {
         width: 100%;
+    }
+
+    .footer-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
     }
 
     /* Mobile Card Layout for Admin Table */
@@ -1488,7 +1608,22 @@ a {
     }
 
     .inquiry-drawer {
-        width: 100vw;
-        right: -100vw;
+        width: 100%;
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand-text small {
+        display: none;
+    }
+
+    .brand-mark {
+        width: 36px;
+        height: 36px;
+    }
+
+    .mobile-header-controls .btn {
+        padding-inline: 0.55rem;
     }
 }

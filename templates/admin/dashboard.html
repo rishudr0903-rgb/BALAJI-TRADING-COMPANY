@@ -44,8 +44,8 @@
     <div class="admin-panel">
         <div class="panel-header">
             <h2>Product Inventory &amp; Pricing</h2>
-            <form method="GET" action="{{ url_for('admin_dashboard') }}" class="admin-search-form">
-                <input type="search" name="q" value="{{ search_query }}" placeholder="Filter by name, SKU, category..." class="search-input">
+            <form method="GET" action="{{ url_for('admin_dashboard') }}" class="admin-search-form" role="search">
+                <input type="search" name="q" value="{{ search_query }}" placeholder="Filter inventory" aria-label="Filter inventory by name, SKU, or category" class="search-input">
                 <button type="submit" class="btn btn-outline btn-sm">Filter</button>
                 {% if search_query %}
                 <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost btn-sm">Clear</a>

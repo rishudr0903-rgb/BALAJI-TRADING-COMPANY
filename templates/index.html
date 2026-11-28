@@ -31,25 +31,25 @@
 <section class="catalog-section" id="catalog">
     <div class="container">
         <div class="catalog-toolbar">
-            <form method="GET" action="{{ url_for('index') }}" class="search-form">
+            <form method="GET" action="{{ url_for('index', _anchor='catalog') }}" class="search-form" role="search">
                 {% if active_category %}
                 <input type="hidden" name="category" value="{{ active_category }}">
                 {% endif %}
-                <input type="search" name="q" value="{{ search_query }}" placeholder="Search items by name, SKU, or description..." class="search-input">
+                <input type="search" name="q" value="{{ search_query }}" placeholder="Search items or SKU" aria-label="Search catalog by item name, SKU, or description" class="search-input">
                 <button type="submit" class="btn btn-primary">Search</button>
                 {% if search_query or active_category %}
-                <a href="{{ url_for('index') }}" class="btn btn-ghost">Reset</a>
+                <a href="{{ url_for('index', _anchor='catalog') }}" class="btn btn-ghost">Reset</a>
                 {% endif %}
             </form>
 
-            <div class="category-pills">
-                <a href="{{ url_for('index', q=search_query) if search_query else url_for('index') }}"
-                   class="pill {% if not active_category %}pill-active{% endif %}">All Items</a>
+            <nav class="category-pills" aria-label="Product categories">
+                <a href="{{ url_for('index', q=search_query or None, _anchor='catalog') }}"
+                   class="pill {% if not active_category %}pill-active{% endif %}" {% if not active_category %}aria-current="page"{% endif %}>All Items</a>
                 {% for cat in categories %}
-                <a href="{{ url_for('index', category=cat, q=search_query) if search_query else url_for('index', category=cat) }}"
-                   class="pill {% if active_category == cat %}pill-active{% endif %}">{{ cat }}</a>
+                <a href="{{ url_for('index', category=cat, q=search_query or None, _anchor='catalog') }}"
+                   class="pill {% if active_category == cat %}pill-active{% endif %}" {% if active_category == cat %}aria-current="page"{% endif %}>{{ cat }}</a>
                 {% endfor %}
-            </div>
+            </nav>
         </div>
 
         {% if products %}
@@ -121,7 +121,7 @@
         <div class="empty-state">
             <h3>No items matched your search</h3>
             <p>Try clearing your filters or message us on WhatsApp for custom requirements.</p>
-            <a href="{{ url_for('index') }}" class="btn btn-primary">Show All Items</a>
+            <a href="{{ url_for('index', _anchor='catalog') }}" class="btn btn-primary">Show All Items</a>
         </div>
         {% endif %}
     </div>

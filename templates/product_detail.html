@@ -79,7 +79,7 @@
             <article class="product-card">
                 <a href="{{ url_for('product_detail', product_id=item.id) }}" class="product-thumb">
                     {% if item.image_filename %}
-                    <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.name }}">
+                    <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.name }}" loading="lazy">
                     {% else %}
                     <div class="thumb-placeholder">No Image</div>
                     {% endif %}
