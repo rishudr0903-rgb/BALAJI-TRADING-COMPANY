@@ -9,15 +9,22 @@
     const mobileToggle = document.getElementById("mobileNavToggle");
     const headerNav = document.getElementById("headerNav");
     if (mobileToggle && headerNav) {
+        mobileToggle.closest(".header-inner").classList.add("has-mobile-menu");
         mobileToggle.addEventListener("click", () => {
             const isOpen = headerNav.classList.toggle("nav-open");
-            mobileToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            mobileToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        mobileToggle.closest(".site-header").addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && mobileToggle.offsetWidth && headerNav.classList.contains("nav-open")) {
+                headerNav.classList.remove("nav-open");
+                mobileToggle.setAttribute("aria-expanded", "false");
+                mobileToggle.focus();
+            }
         });
     }
 
     // ---------------- Inquiry List Drawer ----------------
     const drawer = document.getElementById("inquiryDrawer");
-    const backdrop = document.getElementById("inquiryBackdrop");
     const openBtn = document.getElementById("openInquiryBtn");
     const openBtnMobile = document.getElementById("openInquiryBtnMobile");
     const closeBtn = document.getElementById("closeInquiryBtn");
@@ -81,24 +88,21 @@
     }
 
     function openDrawer() {
-        if (!drawer || !backdrop) return;
+        if (!drawer || drawer.open) return;
         renderList();
-        drawer.classList.add("open");
-        drawer.setAttribute("aria-hidden", "false");
-        backdrop.hidden = false;
-    }
-
-    function closeDrawer() {
-        if (!drawer || !backdrop) return;
-        drawer.classList.remove("open");
-        drawer.setAttribute("aria-hidden", "true");
-        backdrop.hidden = true;
+        drawer.showModal();
     }
 
     if (openBtn) openBtn.addEventListener("click", openDrawer);
     if (openBtnMobile) openBtnMobile.addEventListener("click", openDrawer);
-    if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
-    if (backdrop) backdrop.addEventListener("click", closeDrawer);
+    if (drawer && closeBtn) {
+        closeBtn.addEventListener("click", () => drawer.close());
+        drawer.addEventListener("click", (event) => {
+            if (event.target === drawer && event.clientX < drawer.getBoundingClientRect().left) {
+                drawer.close();
+            }
+        });
+    }
 
     document.querySelectorAll(".add-inquiry-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
